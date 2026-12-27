@@ -26,20 +26,19 @@ export default function DashboardPage() {
     async function load() {
       if (!supabase) return;
       const today = todayISO();
-      const [studentResult, classResult, todayResult, weekResult, activityResult] = await Promise.all([
+      const [studentResult, classResult, weekResult, activityResult] = await Promise.all([
         supabase.from("students").select("id", { count: "exact", head: true }),
         supabase.from("classes").select("id", { count: "exact", head: true }),
-        supabase.from("attendance").select("status").eq("attendance_date", today),
         supabase.from("attendance").select("attendance_date,status").gte("attendance_date", new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10)).lte("attendance_date", today),
         supabase.from("attendance").select("attendance_date,status,students(full_name,roll_number)").order("created_at", { ascending: false }).limit(6),
       ]);
-      const failed = [studentResult, classResult, todayResult, weekResult, activityResult].find((result) => result.error);
+      const failed = [studentResult, classResult, weekResult, activityResult].find((result) => result.error);
       if (failed?.error) { setError(failed.error.message); setLoading(false); return; }
+      const rows = weekResult.data ?? [];
       const todayCounts = { present: 0, absent: 0, late: 0, leave: 0 };
-      for (const row of todayResult.data ?? []) if (row.status in todayCounts) todayCounts[row.status as keyof typeof todayCounts]++;
+      for (const row of rows) if (row.attendance_date === today && row.status in todayCounts) todayCounts[row.status as keyof typeof todayCounts]++;
       setSummary({ students: studentResult.count ?? 0, classes: classResult.count ?? 0, ...todayCounts });
       setActivity((activityResult.data ?? []) as unknown as Activity[]);
-      const rows = weekResult.data ?? [];
       setChart(rows.length ? Array.from({ length: 7 }, (_, index) => {
         const date = new Date(Date.now() - (6 - index) * 86400000);
         const key = date.toISOString().slice(0, 10);
