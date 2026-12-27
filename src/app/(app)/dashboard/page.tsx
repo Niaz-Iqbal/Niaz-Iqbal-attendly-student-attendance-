@@ -40,13 +40,13 @@ export default function DashboardPage() {
       setSummary({ students: studentResult.count ?? 0, classes: classResult.count ?? 0, ...todayCounts });
       setActivity((activityResult.data ?? []) as unknown as Activity[]);
       const rows = weekResult.data ?? [];
-      setChart(Array.from({ length: 7 }, (_, index) => {
+      setChart(rows.length ? Array.from({ length: 7 }, (_, index) => {
         const date = new Date(Date.now() - (6 - index) * 86400000);
         const key = date.toISOString().slice(0, 10);
         const dayRows = rows.filter((row) => row.attendance_date === key);
         const attended = dayRows.filter((row) => row.status === "present" || row.status === "late").length;
         return { day: date.toLocaleDateString(undefined, { weekday: "short" }), percentage: dayRows.length ? Math.round((attended / dayRows.length) * 100) : 0 };
-      }));
+      }) : []);
       setLoading(false);
     }
     load();
@@ -74,7 +74,7 @@ export default function DashboardPage() {
         <section className="panel rounded-2xl p-4 shadow-card sm:p-5">
           <div className="flex items-center justify-between"><div><h3 className="text-sm font-bold text-ink">Attendance overview</h3><p className="mt-1 text-xs text-muted">Recorded attendance over the last 7 days</p></div><span className="rounded-md bg-blue-50 px-2 py-1 text-[10px] font-semibold text-blue-700">Last 7 days</span></div>
           <div className="mt-5 h-[245px]">
-            {chart.some((point) => point.percentage > 0) ? <AttendanceChart data={chart} /> : <div className="grid h-full place-items-center text-sm text-muted">No attendance records for this week yet.</div>}
+            {chart.length > 0 ? <AttendanceChart data={chart} /> : <div className="grid h-full place-items-center text-sm text-muted">No attendance records for this week yet.</div>}
           </div>
         </section>
         <section className="panel rounded-2xl p-4 shadow-card sm:p-5">
