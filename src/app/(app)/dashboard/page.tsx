@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { ArrowDownRight, ArrowUpRight, CalendarCheck, CalendarDays, CircleUserRound, Clock3, Users } from "lucide-react";
 import { Notice, PageHeading } from "@/components/app-shell";
 import { supabase } from "@/lib/supabase";
-import { formatDate, todayISO } from "@/lib/utils";
+import { formatDate, getGreeting, todayISO } from "@/lib/utils";
 
 const AttendanceChart = dynamic(() => import("@/components/attendance-chart"), {
   ssr: false,
@@ -21,6 +21,14 @@ export default function DashboardPage() {
   const [chart, setChart] = useState<{ day: string; percentage: number }[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [greeting, setGreeting] = useState("Hello");
+
+  useEffect(() => {
+    const updateGreeting = () => setGreeting(getGreeting());
+    updateGreeting();
+    const interval = window.setInterval(updateGreeting, 60_000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     async function load() {
@@ -60,7 +68,7 @@ export default function DashboardPage() {
   ];
 
   return <div>
-    <PageHeading title="Good morning, Admin" description={`Here is your attendance overview for ${formatDate(todayISO())}.`} />
+    <PageHeading title={`${greeting}, Admin`} description={`Here is your attendance overview for ${formatDate(todayISO())}.`} />
     {error && <div className="mb-5"><Notice error>{error}</Notice></div>}
     {loading ? <div className="panel rounded-xl p-8 text-sm text-muted">Loading dashboard data…</div> : <>
       <div className="grid grid-cols-1 gap-3 min-[390px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
