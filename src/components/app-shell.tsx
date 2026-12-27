@@ -22,7 +22,7 @@ const links = [
   { href: "/settings", title: "Settings", icon: Settings },
 ];
 
-const SESSION_IDLE_TIMEOUT_MS = 15 * 60 * 1000;
+const SESSION_IDLE_TIMEOUT_MS = 10 * 60 * 1000;
 const SESSION_ACTIVITY_KEY = "attendly-last-activity";
 const SESSION_ACTIVITY_STORAGE_INTERVAL_MS = 10 * 1000;
 
